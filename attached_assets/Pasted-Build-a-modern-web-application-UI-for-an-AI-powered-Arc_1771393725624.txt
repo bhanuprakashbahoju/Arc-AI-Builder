@@ -1,0 +1,96 @@
+Build a modern web application UI for an AI-powered Architecture Intelligence platform.
+
+Design inspiration:
+- Railway.app dashboard
+- Linear.app
+- Vercel dashboard
+- Dark theme, minimal, high-end developer tooling aesthetic
+
+Tech stack:
+- Next.js 14 (App Router)
+- TypeScript
+- TailwindCSS
+- shadcn/ui components
+- React Flow for graph canvas
+- Framer Motion for animations
+
+Core Concept:
+This app allows users to visually model their system architecture as an interactive service graph and analyze it using AI.
+
+Main Requirements:
+
+1. Fullscreen Infinite Canvas
+- Dark grid background
+- Zoom + pan support
+- Smooth animations
+- Modern floating nodes
+- Subtle glowing effects for active services
+
+2. Service Nodes
+Each node is a floating card containing:
+- Service name
+- Service type badge (API, Worker, DB, Cache, Queue, External)
+- Status indicator (Online, Degraded, Offline)
+- Metadata preview (RPS, latency, cost)
+- Click to expand details panel
+
+Node styles:
+- Rounded 2xl corners
+- Glassmorphism effect
+- Soft shadow
+- Color-coded border by service type
+
+3. Edges (Connections)
+- Animated flow lines
+- Solid for synchronous calls
+- Dashed for async
+- Thickness based on traffic
+- Hover highlights path
+- Optional heat coloring (green → red)
+
+4. Left Sidebar
+- Collapsible
+- List of services
+- Search bar
+- Filters (by type, environment)
+- "Add Service" button
+
+5. Right Analysis Panel
+- Triggered by “Analyze Architecture” button
+- Displays AI insights:
+    - Bottlenecks
+    - Single points of failure
+    - Tight coupling warnings
+    - Optimization suggestions
+- Use modern card layout
+- Show impact score
+
+6. Top Bar
+- Environment selector (Dev / Staging / Prod)
+- Architecture name
+- Analyze button (primary CTA)
+- Profile/settings
+
+7. What-if Mode
+- Toggle simulation mode
+- Allow modifying node properties
+- Show projected impact visually (ghost nodes, highlighted paths)
+
+Design Guidelines:
+- Minimalistic
+- No clutter
+- Smooth transitions
+- High-end SaaS feel
+- Strong typography hierarchy
+- Clean spacing
+- Developer-focused aesthetic
+
+Do not build a generic diagram tool.
+Build a premium developer system intelligence interface.
+
+
+This is NOT a diagram tool.
+It is a GitHub Copilot for system architecture.
+The UI must feel intelligent, responsive, and alive.
+The graph should feel like a living system, not static shapes.
+
