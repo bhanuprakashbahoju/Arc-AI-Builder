@@ -1,0 +1,95 @@
+import { memo } from 'react';
+import { Handle, Position, NodeProps } from '@xyflow/react';
+import { Server, Database, Cloud, Box, Network, Globe, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
+import { clsx } from 'clsx';
+import { motion } from 'framer-motion';
+
+const typeIcons = {
+  API: Globe,
+  DB: Database,
+  Worker: Box,
+  Cache: Server,
+  Queue: Network,
+  External: Cloud
+};
+
+const typeColors = {
+  API: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+  DB: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  Worker: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+  Cache: 'bg-teal-500/10 text-teal-400 border-teal-500/20',
+  Queue: 'bg-pink-500/10 text-pink-400 border-pink-500/20',
+  External: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20',
+};
+
+const statusColors = {
+  online: 'text-green-500',
+  degraded: 'text-amber-500',
+  offline: 'text-red-500',
+};
+
+const StatusIcon = ({ status }: { status: string }) => {
+  if (status === 'online') return <CheckCircle2 className="w-3 h-3 text-green-500" />;
+  if (status === 'degraded') return <AlertTriangle className="w-3 h-3 text-amber-500" />;
+  return <XCircle className="w-3 h-3 text-red-500" />;
+};
+
+const ServiceNode = ({ data, selected }: NodeProps) => {
+  const Icon = typeIcons[data.type as keyof typeof typeIcons] || Server;
+  const colorClass = typeColors[data.type as keyof typeof typeColors] || typeColors.External;
+  
+  return (
+    <motion.div 
+      initial={{ scale: 0.9, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      className={clsx(
+        "min-w-[220px] rounded-xl border bg-black/80 backdrop-blur-xl transition-all duration-300 shadow-xl",
+        selected ? "border-primary shadow-primary/20 ring-1 ring-primary/20" : "border-white/10 hover:border-white/20"
+      )}
+    >
+      <div className="p-4">
+        {/* Header */}
+        <div className="flex items-start justify-between mb-3">
+          <div className={clsx("p-2 rounded-lg border", colorClass)}>
+            <Icon className="w-4 h-4" />
+          </div>
+          <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-full border border-white/5">
+            <StatusIcon status={data.status} />
+            <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              {data.status}
+            </span>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="space-y-1">
+          <h3 className="font-semibold text-sm text-foreground">{data.label}</h3>
+          <p className="text-xs text-muted-foreground font-mono">{data.type}</p>
+        </div>
+
+        {/* Metrics */}
+        {(data.metadata?.rps || data.metadata?.latency) && (
+          <div className="mt-4 pt-3 border-t border-white/5 grid grid-cols-2 gap-2">
+            {data.metadata.rps && (
+              <div>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">RPS</p>
+                <p className="text-xs font-mono font-medium text-foreground">{data.metadata.rps}</p>
+              </div>
+            )}
+            {data.metadata.latency && (
+              <div>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Latency</p>
+                <p className="text-xs font-mono font-medium text-foreground">{data.metadata.latency}ms</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <Handle type="target" position={Position.Top} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
+      <Handle type="source" position={Position.Bottom} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
+    </motion.div>
+  );
+};
+
+export default memo(ServiceNode);

@@ -1,18 +1,64 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+// === TABLE DEFINITIONS ===
+
+export const services = pgTable("services", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // API, Worker, DB, Cache, Queue, External
+  status: text("status").notNull().default("online"), // online, degraded, offline
+  metadata: jsonb("metadata").$type<{
+    rps?: number;
+    latency?: number; // ms
+    cost?: number; // $/mo
+    version?: string;
+    region?: string;
+  }>().default({}),
+  x: integer("x").notNull().default(0),
+  y: integer("y").notNull().default(0),
+  environment: text("environment").notNull().default("prod"), // dev, staging, prod
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const edges = pgTable("edges", {
+  id: serial("id").primaryKey(),
+  sourceId: integer("source_id").notNull(), // References services.id (logical)
+  targetId: integer("target_id").notNull(), // References services.id (logical)
+  type: text("type").notNull().default("default"), // default, async
+  metadata: jsonb("metadata").$type<{
+    latency?: number;
+    traffic?: number; // requests/sec
+    errorRate?: number;
+  }>().default({}),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const analysisResults = pgTable("analysis_results", {
+  id: serial("id").primaryKey(),
+  content: text("content").notNull(), // Markdown analysis from AI
+  timestamp: timestamp("timestamp").defaultNow(),
+  environment: text("environment").notNull(),
+});
+
+// === BASE SCHEMAS ===
+export const insertServiceSchema = createInsertSchema(services).omit({ id: true });
+export const insertEdgeSchema = createInsertSchema(edges).omit({ id: true });
+export const insertAnalysisSchema = createInsertSchema(analysisResults).omit({ id: true, timestamp: true });
+
+// === EXPLICIT API CONTRACT TYPES ===
+
+export type Service = typeof services.$inferSelect;
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type Edge = typeof edges.$inferSelect;
+export type InsertEdge = z.infer<typeof insertEdgeSchema>;
+export type AnalysisResult = typeof analysisResults.$inferSelect;
+
+export type CreateServiceRequest = InsertService;
+export type UpdateServiceRequest = Partial<InsertService>;
+export type CreateEdgeRequest = InsertEdge;
+export type UpdateEdgeRequest = Partial<InsertEdge>;
+
+export interface GraphData {
+  services: Service[];
+  edges: Edge[];
+}
