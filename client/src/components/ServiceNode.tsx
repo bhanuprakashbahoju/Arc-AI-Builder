@@ -42,9 +42,20 @@ const StatusIcon = ({ status }: { status: string }) => {
   return <XCircle className="w-3 h-3 text-red-500" />;
 };
 
+interface ServiceNodeData {
+  label: string;
+  type: string;
+  status: string;
+  metadata?: {
+    rps?: number;
+    latency?: number;
+  };
+}
+
 const ServiceNode = ({ id, data, selected }: NodeProps) => {
-  const Icon = typeIcons[data.type as keyof typeof typeIcons] || Server;
-  const colorClass = typeColors[data.type as keyof typeof typeColors] || typeColors.External;
+  const nodeData = data as unknown as ServiceNodeData;
+  const Icon = typeIcons[nodeData.type as keyof typeof typeIcons] || Server;
+  const colorClass = typeColors[nodeData.type as keyof typeof typeColors] || typeColors.External;
   const deleteService = useDeleteService();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   
@@ -67,32 +78,32 @@ const ServiceNode = ({ id, data, selected }: NodeProps) => {
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-full border border-white/5">
-                  <StatusIcon status={data.status} />
+                  <StatusIcon status={nodeData.status} />
                   <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                    {data.status}
+                    {nodeData.status}
                   </span>
                 </div>
               </div>
 
               {/* Content */}
               <div className="space-y-1">
-                <h3 className="font-semibold text-sm text-foreground">{data.label}</h3>
-                <p className="text-xs text-muted-foreground font-mono">{data.type}</p>
+                <h3 className="font-semibold text-sm text-foreground">{nodeData.label}</h3>
+                <p className="text-xs text-muted-foreground font-mono">{nodeData.type}</p>
               </div>
 
               {/* Metrics */}
-              {(data.metadata?.rps || data.metadata?.latency) && (
+              {(nodeData.metadata?.rps || nodeData.metadata?.latency) && (
                 <div className="mt-4 pt-3 border-t border-white/5 grid grid-cols-2 gap-2">
-                  {data.metadata.rps && (
+                  {nodeData.metadata.rps && (
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase tracking-wider">RPS</p>
-                      <p className="text-xs font-mono font-medium text-foreground">{data.metadata.rps}</p>
+                      <p className="text-xs font-mono font-medium text-foreground">{nodeData.metadata.rps}</p>
                     </div>
                   )}
-                  {data.metadata.latency && (
+                  {nodeData.metadata.latency && (
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Latency</p>
-                      <p className="text-xs font-mono font-medium text-foreground">{data.metadata.latency}ms</p>
+                      <p className="text-xs font-mono font-medium text-foreground">{nodeData.metadata.latency}ms</p>
                     </div>
                   )}
                 </div>
@@ -126,10 +137,10 @@ const ServiceNode = ({ id, data, selected }: NodeProps) => {
         onOpenChange={setIsEditDialogOpen}
         service={{
           id: parseInt(id),
-          name: data.label as string,
-          type: data.type as string,
-          status: data.status as string,
-          metadata: data.metadata as any
+          name: nodeData.label,
+          type: nodeData.type,
+          status: nodeData.status,
+          metadata: nodeData.metadata as any
         }}
       />
     </>
