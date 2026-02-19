@@ -17,6 +17,17 @@ export const errorSchemas = {
   }),
 };
 
+export type Service = typeof services.$inferSelect;
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type Edge = typeof edges.$inferSelect;
+export type InsertEdge = z.infer<typeof insertEdgeSchema>;
+export type AnalysisResult = typeof analysisResults.$inferSelect;
+
+export type CreateServiceRequest = InsertService;
+export type UpdateServiceRequest = Partial<InsertService>;
+export type CreateEdgeRequest = InsertEdge;
+export type UpdateEdgeRequest = Partial<InsertEdge>;
+
 // ============================================
 // API CONTRACT
 // ============================================

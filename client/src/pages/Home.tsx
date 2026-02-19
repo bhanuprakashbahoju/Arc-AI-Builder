@@ -43,8 +43,8 @@ export default function Home() {
   const updateServiceMutation = useUpdateService();
   const deleteEdgeMutation = useDeleteEdge();
 
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<FlowEdge>([]);
 
   // Sync data with React Flow state
   useEffect(() => {
