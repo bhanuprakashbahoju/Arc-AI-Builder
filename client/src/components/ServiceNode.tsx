@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDeleteService } from "@/hooks/use-services";
+import { EditServiceDialog } from "./EditServiceDialog";
 
 const typeIcons = {
   API: Globe,
@@ -45,80 +46,93 @@ const ServiceNode = ({ id, data, selected }: NodeProps) => {
   const Icon = typeIcons[data.type as keyof typeof typeIcons] || Server;
   const colorClass = typeColors[data.type as keyof typeof typeColors] || typeColors.External;
   const deleteService = useDeleteService();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <motion.div 
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className={clsx(
-            "min-w-[220px] rounded-xl border bg-black/80 backdrop-blur-xl transition-all duration-300 shadow-xl cursor-context-menu",
-            selected ? "border-primary shadow-primary/20 ring-1 ring-primary/20" : "border-white/10 hover:border-white/20"
-          )}
-          onContextMenu={(e) => {
-            // DropdownMenu with Trigger asChild handles click, 
-            // but we want to ensure standard context menu is suppressed
-            // and the dropdown opens. Trigger handles this.
-          }}
-        >
-          <div className="p-4">
-            {/* Header */}
-            <div className="flex items-start justify-between mb-3">
-              <div className={clsx("p-2 rounded-lg border", colorClass)}>
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-full border border-white/5">
-                <StatusIcon status={data.status} />
-                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                  {data.status}
-                </span>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="space-y-1">
-              <h3 className="font-semibold text-sm text-foreground">{data.label}</h3>
-              <p className="text-xs text-muted-foreground font-mono">{data.type}</p>
-            </div>
-
-            {/* Metrics */}
-            {(data.metadata?.rps || data.metadata?.latency) && (
-              <div className="mt-4 pt-3 border-t border-white/5 grid grid-cols-2 gap-2">
-                {data.metadata.rps && (
-                  <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">RPS</p>
-                    <p className="text-xs font-mono font-medium text-foreground">{data.metadata.rps}</p>
-                  </div>
-                )}
-                {data.metadata.latency && (
-                  <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Latency</p>
-                    <p className="text-xs font-mono font-medium text-foreground">{data.metadata.latency}ms</p>
-                  </div>
-                )}
-              </div>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <motion.div 
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className={clsx(
+              "min-w-[220px] rounded-xl border bg-black/80 backdrop-blur-xl transition-all duration-300 shadow-xl cursor-context-menu",
+              selected ? "border-primary shadow-primary/20 ring-1 ring-primary/20" : "border-white/10 hover:border-white/20"
             )}
-          </div>
+          >
+            <div className="p-4">
+              {/* Header */}
+              <div className="flex items-start justify-between mb-3">
+                <div className={clsx("p-2 rounded-lg border", colorClass)}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-full border border-white/5">
+                  <StatusIcon status={data.status} />
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                    {data.status}
+                  </span>
+                </div>
+              </div>
 
-          <Handle type="target" position={Position.Top} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
-          <Handle type="source" position={Position.Bottom} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
-        </motion.div>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-48 bg-black/90 backdrop-blur-xl border-white/10">
-        <DropdownMenuItem className="gap-2 cursor-pointer">
-          <Pencil className="w-4 h-4" />
-          <span>Edit Service</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem 
-          className="gap-2 text-red-500 focus:text-red-500 cursor-pointer"
-          onClick={() => deleteService.mutate(parseInt(id))}
-        >
-          <Trash2 className="w-4 h-4" />
-          <span>Delete Service</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+              {/* Content */}
+              <div className="space-y-1">
+                <h3 className="font-semibold text-sm text-foreground">{data.label}</h3>
+                <p className="text-xs text-muted-foreground font-mono">{data.type}</p>
+              </div>
+
+              {/* Metrics */}
+              {(data.metadata?.rps || data.metadata?.latency) && (
+                <div className="mt-4 pt-3 border-t border-white/5 grid grid-cols-2 gap-2">
+                  {data.metadata.rps && (
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">RPS</p>
+                      <p className="text-xs font-mono font-medium text-foreground">{data.metadata.rps}</p>
+                    </div>
+                  )}
+                  {data.metadata.latency && (
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Latency</p>
+                      <p className="text-xs font-mono font-medium text-foreground">{data.metadata.latency}ms</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <Handle type="target" position={Position.Top} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
+            <Handle type="source" position={Position.Bottom} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
+          </motion.div>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-48 bg-black/90 backdrop-blur-xl border-white/10">
+          <DropdownMenuItem 
+            className="gap-2 cursor-pointer"
+            onClick={() => setIsEditDialogOpen(true)}
+          >
+            <Pencil className="w-4 h-4" />
+            <span>Edit Service</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem 
+            className="gap-2 text-red-500 focus:text-red-500 cursor-pointer"
+            onClick={() => deleteService.mutate(parseInt(id))}
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Delete Service</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <EditServiceDialog 
+        open={isEditDialogOpen} 
+        onOpenChange={setIsEditDialogOpen}
+        service={{
+          id: parseInt(id),
+          name: data.label as string,
+          type: data.type as string,
+          status: data.status as string,
+          metadata: data.metadata as any
+        }}
+      />
+    </>
   );
 };
 
