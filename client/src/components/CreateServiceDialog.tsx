@@ -26,8 +26,8 @@ export function CreateServiceDialog({ environment }: { environment: string }) {
       type: formData.type,
       status: formData.status,
       environment,
-      x: Math.random() * 500, // Random position initially
-      y: Math.random() * 500,
+      x: Math.round(Math.random() * 500),
+      y: Math.round(Math.random() * 500),
       metadata: {
         rps: formData.rps ? parseInt(formData.rps) : undefined,
         latency: formData.latency ? parseInt(formData.latency) : undefined,

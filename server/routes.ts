@@ -38,7 +38,12 @@ export async function registerRoutes(
   app.patch(api.services.update.path, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const input = api.services.update.input.parse(req.body);
+      // Ensure x and y are treated as numbers if they exist
+      const body = { ...req.body };
+      if (typeof body.x === 'string') body.x = parseFloat(body.x);
+      if (typeof body.y === 'string') body.y = parseFloat(body.y);
+      
+      const input = api.services.update.input.parse(body);
       const service = await storage.updateService(id, input);
       res.json(service);
     } catch (error) {
