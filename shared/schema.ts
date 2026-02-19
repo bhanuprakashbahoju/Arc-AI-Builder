@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, doublePrecision } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -16,8 +16,8 @@ export const services = pgTable("services", {
     version?: string;
     region?: string;
   }>().default({}),
-  x: integer("x").notNull().default(0),
-  y: integer("y").notNull().default(0),
+  x: doublePrecision("x").notNull().default(0),
+  y: doublePrecision("y").notNull().default(0),
   environment: text("environment").notNull().default("prod"), // dev, staging, prod
 });
 

@@ -97,8 +97,9 @@ export default function Home() {
     (_: React.MouseEvent, node: FlowNode) => {
       updateServiceMutation.mutate({
         id: parseInt(node.id),
-        x: Math.round(node.position.x),
-        y: Math.round(node.position.y),
+        x: node.position.x,
+        y: node.position.y,
+        silent: true,
       });
     },
     [updateServiceMutation]

@@ -59,7 +59,7 @@ export function useUpdateService() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: number } & UpdateServiceRequest) => {
+    mutationFn: async ({ id, silent, ...updates }: { id: number; silent?: boolean } & UpdateServiceRequest) => {
       const url = buildUrl(api.services.update.path, { id });
       const res = await fetch(url, {
         method: api.services.update.method,
@@ -67,11 +67,13 @@ export function useUpdateService() {
         body: JSON.stringify(updates),
       });
       if (!res.ok) throw new Error("Failed to update service");
-      return api.services.update.responses[200].parse(await res.json());
+      return { data: api.services.update.responses[200].parse(await res.json()), silent };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: [api.services.list.path] });
-      toast({ title: "Service updated", description: "Changes saved successfully." });
+      if (!result.silent) {
+        toast({ title: "Service updated", description: "Changes saved successfully." });
+      }
     },
   });
 }
