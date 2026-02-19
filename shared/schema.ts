@@ -15,6 +15,9 @@ export const services = pgTable("services", {
     cost?: number; // $/mo
     version?: string;
     region?: string;
+    errorRate?: number;
+    size?: string;
+    hitRate?: number;
   }>().default({}),
   x: doublePrecision("x").notNull().default(0),
   y: doublePrecision("y").notNull().default(0),
