@@ -6,48 +6,48 @@
 @tailwind utilities;
 
 :root {
-  /* Dark Theme Base - Linear/Railway inspired */
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
+  /* Monochrome Theme - shadcn/ui inspired */
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
 
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
+  --card: 0 0% 3%;
+  --card-foreground: 0 0% 100%;
 
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
+  --popover: 0 0% 3%;
+  --popover-foreground: 0 0% 100%;
 
-  --primary: 0 0% 98%;
-  --primary-foreground: 240 5.9% 10%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 0%;
 
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 0 0% 9%;
+  --secondary-foreground: 0 0% 100%;
 
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
+  --muted: 0 0% 9%;
+  --muted-foreground: 0 0% 63.9%;
 
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 0 0% 15%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 0 0% 100%;
+  --destructive-foreground: 0 0% 0%;
 
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+  --border: 0 0% 15%;
+  --input: 0 0% 15%;
+  --ring: 0 0% 100%;
 
-  /* Service Type Colors */
-  --service-api: 221 83% 53%;    /* Blue */
-  --service-db: 45 93% 47%;      /* Amber */
-  --service-worker: 262 83% 58%; /* Purple */
-  --service-cache: 173 58% 39%;  /* Teal */
-  --service-ext: 0 0% 40%;       /* Gray */
+  /* Service Type Colors - Monochrome */
+  --service-api: 0 0% 100%;
+  --service-db: 0 0% 100%;
+  --service-worker: 0 0% 100%;
+  --service-cache: 0 0% 100%;
+  --service-ext: 0 0% 100%;
   
-  /* Status Colors */
-  --status-online: 142 76% 36%;
-  --status-degraded: 45 93% 47%;
-  --status-offline: 0 84% 60%;
+  /* Status Colors - Monochrome */
+  --status-online: 0 0% 100%;
+  --status-degraded: 0 0% 60%;
+  --status-offline: 0 0% 30%;
 
-  --radius: 0.5rem;
+  --radius: 0rem;
   
   --font-sans: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;

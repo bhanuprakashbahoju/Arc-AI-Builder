@@ -62,56 +62,56 @@ export function EditServiceDialog({ open, onOpenChange, service }: EditServiceDi
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] bg-card border-white/10">
+      <DialogContent className="sm:max-w-[425px] bg-black border-white/10 rounded-none">
         <DialogHeader>
-          <DialogTitle>Edit Service</DialogTitle>
+          <DialogTitle className="text-white uppercase tracking-widest font-bold">Edit Service</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 pt-4">
           <div className="space-y-2">
-            <Label>Service Name</Label>
+            <Label className="text-[10px] uppercase tracking-wider text-zinc-500">Service Name</Label>
             <Input 
               placeholder="e.g. User Service" 
               value={formData.name}
               onChange={(e) => setFormData({...formData, name: e.target.value})}
               required
-              className="bg-secondary/50 border-white/10"
+              className="bg-transparent border-white/10 rounded-none focus-visible:ring-white"
             />
           </div>
           
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Type</Label>
+              <Label className="text-[10px] uppercase tracking-wider text-zinc-500">Type</Label>
               <Select 
                 value={formData.type} 
                 onValueChange={(v) => setFormData({...formData, type: v})}
               >
-                <SelectTrigger className="bg-secondary/50 border-white/10">
+                <SelectTrigger className="bg-transparent border-white/10 rounded-none focus:ring-white">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="API">API</SelectItem>
-                  <SelectItem value="DB">Database</SelectItem>
-                  <SelectItem value="Worker">Worker</SelectItem>
-                  <SelectItem value="Cache">Cache</SelectItem>
-                  <SelectItem value="Queue">Queue</SelectItem>
-                  <SelectItem value="External">External</SelectItem>
+                <SelectContent className="bg-black border-white/10 rounded-none">
+                  <SelectItem value="API" className="rounded-none">API</SelectItem>
+                  <SelectItem value="DB" className="rounded-none">Database</SelectItem>
+                  <SelectItem value="Worker" className="rounded-none">Worker</SelectItem>
+                  <SelectItem value="Cache" className="rounded-none">Cache</SelectItem>
+                  <SelectItem value="Queue" className="rounded-none">Queue</SelectItem>
+                  <SelectItem value="External" className="rounded-none">External</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             
             <div className="space-y-2">
-              <Label>Status</Label>
+              <Label className="text-[10px] uppercase tracking-wider text-zinc-500">Status</Label>
               <Select 
                 value={formData.status} 
                 onValueChange={(v) => setFormData({...formData, status: v})}
               >
-                <SelectTrigger className="bg-secondary/50 border-white/10">
+                <SelectTrigger className="bg-transparent border-white/10 rounded-none focus:ring-white">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="online">Online</SelectItem>
-                  <SelectItem value="degraded">Degraded</SelectItem>
-                  <SelectItem value="offline">Offline</SelectItem>
+                <SelectContent className="bg-black border-white/10 rounded-none">
+                  <SelectItem value="online" className="rounded-none">Online</SelectItem>
+                  <SelectItem value="degraded" className="rounded-none">Degraded</SelectItem>
+                  <SelectItem value="offline" className="rounded-none">Offline</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -119,29 +119,29 @@ export function EditServiceDialog({ open, onOpenChange, service }: EditServiceDi
 
           <div className="grid grid-cols-2 gap-4">
              <div className="space-y-2">
-              <Label>RPS (est)</Label>
+              <Label className="text-[10px] uppercase tracking-wider text-zinc-500">RPS (est)</Label>
               <Input 
                 type="number"
                 placeholder="1000" 
                 value={formData.rps}
                 onChange={(e) => setFormData({...formData, rps: e.target.value})}
-                className="bg-secondary/50 border-white/10"
+                className="bg-transparent border-white/10 rounded-none focus-visible:ring-white"
               />
             </div>
              <div className="space-y-2">
-              <Label>Latency (ms)</Label>
+              <Label className="text-[10px] uppercase tracking-wider text-zinc-500">Latency (ms)</Label>
               <Input 
                 type="number"
                 placeholder="45" 
                 value={formData.latency}
                 onChange={(e) => setFormData({...formData, latency: e.target.value})}
-                className="bg-secondary/50 border-white/10"
+                className="bg-transparent border-white/10 rounded-none focus-visible:ring-white"
               />
             </div>
           </div>
 
           <div className="pt-4 flex justify-end">
-            <Button type="submit" disabled={updateService.isPending}>
+            <Button type="submit" disabled={updateService.isPending} className="rounded-none bg-white text-black hover:bg-zinc-200">
               {updateService.isPending ? "Saving..." : "Save Changes"}
             </Button>
           </div>

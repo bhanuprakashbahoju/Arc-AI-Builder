@@ -67,19 +67,19 @@ const ServiceNode = ({ id, data, selected }: NodeProps) => {
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className={clsx(
-              "min-w-[220px] rounded-xl border bg-black/80 backdrop-blur-xl transition-all duration-300 shadow-xl cursor-context-menu",
-              selected ? "border-primary shadow-primary/20 ring-1 ring-primary/20" : "border-white/10 hover:border-white/20"
+              "min-w-[220px] rounded-none border bg-black transition-all duration-300 shadow-none cursor-context-menu",
+              selected ? "border-white ring-1 ring-white" : "border-white/10 hover:border-white/40"
             )}
           >
             <div className="p-4">
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
-                <div className={clsx("p-2 rounded-lg border", colorClass)}>
+                <div className={clsx("p-2 rounded-none border", colorClass)}>
                   <Icon className="w-4 h-4" />
                 </div>
-                <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-full border border-white/5">
+                <div className="flex items-center gap-1.5 bg-zinc-900 px-2 py-1 rounded-none border border-white/10">
                   <StatusIcon status={nodeData.status} />
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-white">
                     {nodeData.status}
                   </span>
                 </div>
@@ -87,47 +87,47 @@ const ServiceNode = ({ id, data, selected }: NodeProps) => {
 
               {/* Content */}
               <div className="space-y-1">
-                <h3 className="font-semibold text-sm text-foreground">{nodeData.label}</h3>
-                <p className="text-xs text-muted-foreground font-mono">{nodeData.type}</p>
+                <h3 className="font-bold text-[13px] uppercase tracking-wide text-white">{nodeData.label}</h3>
+                <p className="text-[10px] text-zinc-500 font-mono uppercase tracking-widest">{nodeData.type}</p>
               </div>
 
               {/* Metrics */}
               {(nodeData.metadata?.rps || nodeData.metadata?.latency) && (
-                <div className="mt-4 pt-3 border-t border-white/5 grid grid-cols-2 gap-2">
+                <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
                   {nodeData.metadata.rps && (
                     <div>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">RPS</p>
-                      <p className="text-xs font-mono font-medium text-foreground">{nodeData.metadata.rps}</p>
+                      <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">RPS</p>
+                      <p className="text-[11px] font-mono font-medium text-white">{nodeData.metadata.rps}</p>
                     </div>
                   )}
                   {nodeData.metadata.latency && (
                     <div>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Latency</p>
-                      <p className="text-xs font-mono font-medium text-foreground">{nodeData.metadata.latency}ms</p>
+                      <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">Latency</p>
+                      <p className="text-[11px] font-mono font-medium text-white">{nodeData.metadata.latency}ms</p>
                     </div>
                   )}
                 </div>
               )}
             </div>
 
-            <Handle type="target" position={Position.Top} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
-            <Handle type="source" position={Position.Bottom} className="!bg-muted-foreground !w-2 !h-2 !border-none" />
+            <Handle type="target" position={Position.Top} className="!bg-white !w-1 !h-1 !border-none rounded-none" />
+            <Handle type="source" position={Position.Bottom} className="!bg-white !w-1 !h-1 !border-none rounded-none" />
           </motion.div>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-48 bg-black/90 backdrop-blur-xl border-white/10">
+        <DropdownMenuContent align="start" className="w-48 bg-black border-white/10 rounded-none">
           <DropdownMenuItem 
-            className="gap-2 cursor-pointer"
+            className="gap-2 cursor-pointer rounded-none uppercase text-[10px] tracking-widest font-bold"
             onClick={() => setIsEditDialogOpen(true)}
           >
-            <Pencil className="w-4 h-4" />
-            <span>Edit Service</span>
+            <Pencil className="w-3 h-3" />
+            <span>Edit Node</span>
           </DropdownMenuItem>
           <DropdownMenuItem 
-            className="gap-2 text-red-500 focus:text-red-500 cursor-pointer"
+            className="gap-2 text-white bg-zinc-900 focus:bg-white focus:text-black cursor-pointer rounded-none uppercase text-[10px] tracking-widest font-bold"
             onClick={() => deleteService.mutate(parseInt(id))}
           >
-            <Trash2 className="w-4 h-4" />
-            <span>Delete Service</span>
+            <Trash2 className="w-3 h-3" />
+            <span>Purge Node</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

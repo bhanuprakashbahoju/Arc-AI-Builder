@@ -17,15 +17,15 @@ import { CreateServiceDialog } from "@/components/CreateServiceDialog";
 import { AnalysisPanel } from "@/components/AnalysisPanel";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sidebar, SidebarContent, SidebarHeader, SidebarFooter } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
-import { Sparkles, Search, Command, Layers, Settings, LogOut, Loader2, Trash2 } from "lucide-react";
+import { Sparkles, Search, Command, Layers, Settings, LogOut, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { clsx } from 'clsx';
 
 const nodeTypes = {
   service: ServiceNode,
@@ -112,32 +112,32 @@ export default function Home() {
 
   if (servicesLoading || edgesLoading) {
     return (
-      <div className="h-screen w-screen bg-background flex items-center justify-center">
+      <div className="h-screen w-screen bg-black flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
-          <p className="text-muted-foreground animate-pulse">Loading Architecture...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-white" />
+          <p className="text-white uppercase tracking-widest text-xs animate-pulse">Initializing Monochrome System...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-screen bg-background text-foreground overflow-hidden">
+    <div className="flex h-screen w-screen bg-black text-white font-mono overflow-hidden">
       {/* Sidebar */}
-      <div className="w-64 border-r border-white/5 bg-black/40 backdrop-blur-xl flex flex-col z-10">
-        <div className="p-4 border-b border-white/5">
+      <div className="w-64 border-r border-white/10 bg-black flex flex-col z-10">
+        <div className="p-4 border-b border-white/10">
           <div className="flex items-center gap-2 mb-6">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-none border border-white flex items-center justify-center">
               <Layers className="w-5 h-5 text-white" />
             </div>
-            <span className="font-bold tracking-tight text-lg">ArchMind</span>
+            <span className="font-bold tracking-tighter text-xl uppercase italic">ArchMind</span>
           </div>
           
           <div className="relative">
-            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-2 top-2.5 h-4 w-4 text-zinc-500" />
             <Input 
-              placeholder="Search services..." 
-              className="pl-8 bg-secondary/50 border-white/5 h-9"
+              placeholder="FILTER SERVICES..." 
+              className="pl-8 bg-transparent border-white/10 h-9 rounded-none text-[10px] uppercase tracking-wider"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -147,20 +147,20 @@ export default function Home() {
         <ScrollArea className="flex-1 p-4">
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                Services ({filteredServices.length})
+              <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-4">
+                Active Nodes [{filteredServices.length}]
               </div>
               {filteredServices.map(service => (
                 <div 
                   key={service.id} 
-                  className="flex items-center gap-3 p-2 rounded-md hover:bg-white/5 cursor-pointer group transition-colors"
+                  className="flex items-center gap-3 p-2 border border-transparent hover:border-white/20 cursor-pointer group transition-all"
                 >
-                  <div className={`w-2 h-2 rounded-full ${
-                    service.status === 'online' ? 'bg-green-500' : 
-                    service.status === 'degraded' ? 'bg-amber-500' : 'bg-red-500'
+                  <div className={`w-1.5 h-1.5 rounded-none ${
+                    service.status === 'online' ? 'bg-white' : 
+                    service.status === 'degraded' ? 'bg-zinc-500' : 'bg-zinc-800'
                   }`} />
-                  <span className="text-sm font-medium">{service.name}</span>
-                  <span className="ml-auto text-[10px] text-muted-foreground bg-white/5 px-1.5 rounded border border-white/5">
+                  <span className="text-[11px] uppercase tracking-wide font-medium">{service.name}</span>
+                  <span className="ml-auto text-[9px] text-zinc-500 border border-zinc-800 px-1.5 uppercase">
                     {service.type}
                   </span>
                 </div>
@@ -169,7 +169,7 @@ export default function Home() {
           </div>
         </ScrollArea>
 
-        <div className="p-4 border-t border-white/5 space-y-2">
+        <div className="p-4 border-t border-white/10 space-y-2">
           <CreateServiceDialog environment={environment} />
         </div>
       </div>
@@ -177,36 +177,39 @@ export default function Home() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col relative">
         {/* Top Bar */}
-        <div className="h-16 border-b border-white/5 bg-black/40 backdrop-blur-md flex items-center justify-between px-6 z-10">
+        <div className="h-16 border-b border-white/10 bg-black flex items-center justify-between px-6 z-10">
           <Tabs value={environment} onValueChange={setEnvironment} className="w-[400px]">
-            <TabsList className="bg-secondary/50 border border-white/5">
-              <TabsTrigger value="dev">Development</TabsTrigger>
-              <TabsTrigger value="staging">Staging</TabsTrigger>
-              <TabsTrigger value="prod">Production</TabsTrigger>
+            <TabsList className="bg-transparent border border-white/10 rounded-none p-1">
+              <TabsTrigger value="dev" className="rounded-none data-[state=active]:bg-white data-[state=active]:text-black text-[10px] uppercase tracking-widest">Dev</TabsTrigger>
+              <TabsTrigger value="staging" className="rounded-none data-[state=active]:bg-white data-[state=active]:text-black text-[10px] uppercase tracking-widest">Staging</TabsTrigger>
+              <TabsTrigger value="prod" className="rounded-none data-[state=active]:bg-white data-[state=active]:text-black text-[10px] uppercase tracking-widest">Prod</TabsTrigger>
             </TabsList>
           </Tabs>
 
           <div className="flex items-center gap-3">
             <Button 
-              variant={isAnalysisOpen ? "secondary" : "default"}
+              variant={isAnalysisOpen ? "secondary" : "outline"}
               onClick={() => setIsAnalysisOpen(!isAnalysisOpen)}
-              className={isAnalysisOpen ? "" : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"}
+              className={clsx(
+                "rounded-none border-white uppercase tracking-widest text-[10px] font-bold h-9 px-4 transition-all",
+                !isAnalysisOpen && "bg-white text-black hover:bg-zinc-200"
+              )}
             >
-              <Sparkles className="w-4 h-4 mr-2" />
-              {isAnalysisOpen ? "Close Analysis" : "Analyze Architecture"}
+              <Sparkles className="w-3 h-3 mr-2" />
+              {isAnalysisOpen ? "Exit Analysis" : "Run AI Analysis"}
             </Button>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Settings className="w-5 h-5 text-muted-foreground" />
+                <Button variant="ghost" size="icon" className="rounded-none">
+                  <Settings className="w-5 h-5 text-zinc-500" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem>
+              <DropdownMenuContent align="end" className="bg-black border-white/10 rounded-none">
+                <DropdownMenuItem className="text-[10px] uppercase tracking-widest rounded-none">
                   <Command className="mr-2 h-4 w-4" /> Command Menu
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-red-500">
+                <DropdownMenuItem className="text-zinc-500 text-[10px] uppercase tracking-widest rounded-none">
                   <LogOut className="mr-2 h-4 w-4" /> Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -230,16 +233,16 @@ export default function Home() {
             maxZoom={2}
           >
             <Background 
-              variant={BackgroundVariant.Dots} 
-              gap={24} 
+              variant={BackgroundVariant.Lines} 
+              gap={40} 
               size={1} 
-              color="#333" 
+              color="#111" 
             />
-            <Controls className="bg-black/50 border border-white/10 !fill-white" />
+            <Controls className="bg-black border border-white/10 !fill-white rounded-none" />
           </ReactFlow>
 
-          {/* Overlay Gradient */}
-          <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/20 via-transparent to-black/20" />
+          {/* Overlay Border */}
+          <div className="absolute inset-4 pointer-events-none border border-white/5" />
         </div>
       </div>
 
