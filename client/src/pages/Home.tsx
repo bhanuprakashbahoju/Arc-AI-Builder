@@ -12,13 +12,14 @@ import {
   BackgroundVariant
 } from "@xyflow/react";
 import ServiceNode from "@/components/ServiceNode";
+import { ServiceConfigPanel } from "@/components/ServiceConfigPanel";
 import { useServices, useEdges, useCreateEdge, useUpdateService, useDeleteEdge } from "@/hooks/use-services";
 import { CreateServiceDialog } from "@/components/CreateServiceDialog";
 import { AnalysisPanel } from "@/components/AnalysisPanel";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Sparkles, Search, Command, Layers, Settings, LogOut, Loader2 } from "lucide-react";
+import { Sparkles, Search, Command, Layers, Settings, LogOut, Loader2, Download } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,6 +36,7 @@ export default function Home() {
   const [environment, setEnvironment] = useState("prod");
   const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedServiceId, setSelectedServiceId] = useState<number | null>(null);
 
   const { data: servicesData, isLoading: servicesLoading } = useServices(environment);
   const { data: edgesData, isLoading: edgesLoading } = useEdges();
@@ -103,6 +105,14 @@ export default function Home() {
       });
     },
     [updateServiceMutation]
+  );
+
+  // Handle Node Double Click
+  const onNodeDoubleClick = useCallback(
+    (_: React.MouseEvent, node: FlowNode) => {
+      setSelectedServiceId(parseInt(node.id));
+    },
+    []
   );
 
   // Filter for sidebar list
@@ -188,6 +198,17 @@ export default function Home() {
 
           <div className="flex items-center gap-3">
             <Button 
+              variant="outline"
+              onClick={() => {
+                window.open(`/api/deploy/compose?environment=${environment}`, '_blank');
+              }}
+              className="rounded-none border-white/20 bg-transparent hover:bg-white/10 text-white uppercase tracking-widest text-[10px] font-bold h-9 px-4 transition-all"
+            >
+              <Download className="w-3 h-3 mr-2" />
+              Export Compose
+            </Button>
+
+            <Button 
               variant={isAnalysisOpen ? "secondary" : "outline"}
               onClick={() => setIsAnalysisOpen(!isAnalysisOpen)}
               className={clsx(
@@ -226,6 +247,7 @@ export default function Home() {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             onNodeDragStop={onNodeDragStop}
+            onNodeDoubleClick={onNodeDoubleClick}
             nodeTypes={nodeTypes}
             fitView
             className="bg-black"
@@ -251,6 +273,12 @@ export default function Home() {
         isOpen={isAnalysisOpen} 
         onClose={() => setIsAnalysisOpen(false)} 
         environment={environment}
+      />
+
+      {/* Slide-out Config Panel */}
+      <ServiceConfigPanel
+        service={servicesData?.find(s => s.id === selectedServiceId) || null}
+        onClose={() => setSelectedServiceId(null)}
       />
     </div>
   );

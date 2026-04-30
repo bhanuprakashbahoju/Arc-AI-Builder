@@ -119,6 +119,18 @@ export const api = {
       },
     },
   },
+  deploy: {
+    compose: {
+      method: 'GET' as const,
+      path: '/api/deploy/compose' as const,
+      input: z.object({
+        environment: z.string().optional(),
+      }).optional(),
+      responses: {
+        200: z.string(), // Returns YAML string
+      },
+    },
+  },
 };
 
 // ============================================

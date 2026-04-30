@@ -5,10 +5,20 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
+let openai: OpenAI | null = null;
+try {
+  openai = new OpenAI({
+    apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY || "dummy",
+  });
+  // If we used a dummy key, set to null because it's not actually configured
+  if (openai.apiKey === "dummy") {
+    openai = null;
+  } else if (process.env.AI_INTEGRATIONS_OPENAI_BASE_URL) {
+      openai.baseURL = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+  }
+} catch (e) {
+  console.log("OpenAI integration disabled: Missing API key");
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -108,6 +118,10 @@ export async function registerRoutes(
       Services: ${JSON.stringify(graphData.services, null, 2)}
       Edges: ${JSON.stringify(graphData.edges, null, 2)}`;
 
+      if (!openai) {
+        return res.status(503).json({ message: "OpenAI API key is not configured. AI analysis is disabled." });
+      }
+
       const response = await openai.chat.completions.create({
         model: "gpt-5.1",
         messages: [
@@ -134,6 +148,58 @@ export async function registerRoutes(
     const environment = (req.query.environment as string) || "prod";
     const analysis = await storage.getLatestAnalysis(environment);
     res.json(analysis || null);
+  });
+
+  // Deploy / Generate
+  app.get(api.deploy.compose.path, async (req, res) => {
+    try {
+      const environment = (req.query.environment as string) || "prod";
+      const graphData = await storage.getGraphData(environment);
+      
+      const composeDef: any = {
+        version: "3.8",
+        services: {},
+      };
+
+      for (const service of graphData.services) {
+        // Sanitize name for docker-compose service key (lowercase, dashes only)
+        const serviceKey = service.name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+        
+        const serviceDef: any = {};
+        
+        // Image
+        if (service.metadata?.dockerImage) {
+          serviceDef.image = service.metadata.dockerImage;
+        } else {
+          // Fallback dummy image if none provided
+          serviceDef.image = "alpine:latest";
+          serviceDef.command = "tail -f /dev/null"; // keep alive
+        }
+
+        // Ports
+        if (service.metadata?.ports && service.metadata.ports.length > 0) {
+          serviceDef.ports = service.metadata.ports;
+        }
+
+        // Environment Variables
+        if (service.metadata?.envVars && Object.keys(service.metadata.envVars).length > 0) {
+          serviceDef.environment = service.metadata.envVars;
+        }
+
+        composeDef.services[serviceKey] = serviceDef;
+      }
+
+      // We dynamically import yaml to avoid loading it globally if not needed
+      const YAML = await import('yaml');
+      const yamlString = YAML.stringify(composeDef);
+      
+      res.setHeader('Content-Type', 'text/yaml');
+      res.setHeader('Content-Disposition', 'attachment; filename=docker-compose.yml');
+      res.send(yamlString);
+    } catch (error) {
+      console.error("Compose Generation Error:", error);
+      res.status(500).json({ message: "Failed to generate docker-compose.yml" });
+    }
   });
 
   // Initialize seed data
@@ -195,7 +261,7 @@ async function seedDatabase() {
       x: 50,
       y: 400,
       environment: "prod",
-      metadata: { hitRate: "94%" },
+      metadata: { hitRate: 94 },
     });
 
     const stripe = await storage.createService({

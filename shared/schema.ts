@@ -18,6 +18,10 @@ export const services = pgTable("services", {
     errorRate?: number;
     size?: string;
     hitRate?: number;
+    // MVP Deployment Config
+    dockerImage?: string;
+    ports?: string[];
+    envVars?: Record<string, string>;
   }>().default({}),
   x: doublePrecision("x").notNull().default(0),
   y: doublePrecision("y").notNull().default(0),
